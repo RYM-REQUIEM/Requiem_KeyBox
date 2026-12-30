@@ -1,0 +1,7 @@
+id=requiem_keybox
+name=RequiemKeybox
+version=v2.1.0
+versionCode=20100
+author=RyM_REQUIEM
+description=All-in-One native ARM64 keybox & Zygisk PIF [INJECT] engine for TEESimulator v4 & TrickyStore OSS.
+updateJson=https://raw.githubusercontent.com/RYM-REQUIEM/Requiem_KeyBox/main/update.json

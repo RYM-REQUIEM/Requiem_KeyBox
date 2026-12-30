@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <title>RequiemKeybox</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="ui-coui-17">
+  <main class="shell">
+    <header class="hero">
+      <div>
+        <p class="eyebrow">ALL-IN-ONE ARM64 · v2.1</p>
+        <h1 id="pageTitle">Keybox</h1>
+      </div>
+      <span id="badgeVerdict" class="pill pill-muted">LOADING</span>
+    </header>
+
+    <div id="statusBanner" class="banner hidden" role="status" aria-live="polite">
+      <span id="bannerSpin" class="spinner hidden" aria-hidden="true"></span>
+      <span id="bannerText"></span>
+    </div>
+
+    <section id="panelKeybox" class="tab-panel is-active" role="tabpanel" aria-labelledby="tabBtnKeybox" data-title="Keybox">
+      <div class="section-label">Активный ключ</div>
+      <section class="card status-card" aria-label="Active Keybox Status">
+        <div class="stat-grid">
+          <div class="stat">
+            <span class="label">Source</span>
+            <strong id="valSource">—</strong>
+          </div>
+          <div class="stat">
+            <span class="label">Remaining TTL</span>
+            <strong id="valTtl">—</strong>
+          </div>
+          <div class="stat">
+            <span class="label">Score</span>
+            <strong id="valScore">0</strong>
+          </div>
+          <div class="stat">
+            <span class="label">Root CA</span>
+            <strong id="valRoot">—</strong>
+          </div>
+        </div>
+        <div class="meta-line">
+          <span id="valDevice">DeviceID: —</span>
+          <span id="valUpdated" class="meta-time"></span>
+        </div>
+        <div class="chips" id="backendChips"></div>
+        <div class="actions">
+          <button id="btnCheck" class="btn btn-primary" type="button">Проверить</button>
+          <button id="btnForce" class="btn btn-secondary" type="button">Принуд. ротация</button>
+        </div>
+      </section>
+
+      <div class="section-head">
+        <span class="section-label">Кандидаты цикла</span>
+        <span id="takrPill" class="pill pill-subtle">TAKR: —</span>
+      </div>
+      <section class="card" aria-label="TAKR & Candidates">
+        <div id="candList" class="cand-list">
+          <p class="empty">Нажмите «Принуд. ротация» для полного сканирования всех источников.</p>
+        </div>
+      </section>
+    </section>
+
+    <section id="panelPif" class="tab-panel hidden" role="tabpanel" aria-labelledby="tabBtnPif" data-title="PIF [INJECT]" hidden>
+      <div id="pifConflict" class="banner banner-bad hidden" role="alert">
+        <span>Найден активный старый модуль PlayIntegrityFix — отключите или удалите его во избежание двойного инжекта!</span>
+      </div>
+
+      <div class="section-head">
+        <span class="section-label">Zygisk PIF [INJECT]</span>
+        <span id="pifInjectPill" class="pill pill-muted">—</span>
+      </div>
+      <section class="card" aria-label="PIF Status">
+        <div class="stat-grid">
+          <div class="stat">
+            <span class="label">Model</span>
+            <strong id="pifModel">—</strong>
+          </div>
+          <div class="stat">
+            <span class="label">Security Patch</span>
+            <strong id="pifPatch">—</strong>
+          </div>
+          <div class="stat">
+            <span class="label">Initial SDK</span>
+            <strong id="pifSdk">—</strong>
+          </div>
+          <div class="stat">
+            <span class="label">TEESim Patch</span>
+            <strong id="pifTeesimPatch">—</strong>
+          </div>
+        </div>
+        <div class="fp-box">
+          <span id="pifFp" class="fp-text">—</span>
+          <button id="btnCopyFp" class="btn btn-chip" type="button">Копир.</button>
+        </div>
+        <div class="chips" id="pifChips"></div>
+        <div class="setting-row compact-row">
+          <div>
+            <div class="s-title">Модель Pixel Canary</div>
+            <div class="s-sub">Для обновления с Flash Station</div>
+          </div>
+          <select id="selPifModel" class="ctrl">
+            <option value="">Авто (рандом)</option>
+          </select>
+        </div>
+        <div class="actions">
+          <button id="btnPifFetch" class="btn btn-primary" type="button">Свежий Canary</button>
+          <button id="btnPifSync" class="btn btn-secondary" type="button">Синк с TEESim</button>
+        </div>
+      </section>
+
+      <div class="section-head">
+        <span class="section-label">Режимы спуфинга</span>
+        <span class="pill pill-subtle">gms + vending</span>
+      </div>
+      <section class="card list-card" aria-label="PIF Spoof Flags">
+        <label class="setting-row toggle-row">
+          <div>
+            <div class="s-title">spoofBuild</div>
+            <div class="s-sub">Подмена Java android.os.Build в DroidGuard</div>
+          </div>
+          <span class="coui-switch"><input id="chkSpoofBuild" type="checkbox" /><span class="coui-switch-track"></span></span>
+        </label>
+        <div class="row-divider"></div>
+        <label class="setting-row toggle-row">
+          <div>
+            <div class="s-title">spoofProps (PROP-VIRT)</div>
+            <div class="s-sub">Приватный mmap /dev/__properties__ в gms.unstable</div>
+          </div>
+          <span class="coui-switch"><input id="chkSpoofProps" type="checkbox" /><span class="coui-switch-track"></span></span>
+        </label>
+        <div class="row-divider"></div>
+        <label class="setting-row toggle-row">
+          <div>
+            <div class="s-title">spoofVendingBuild</div>
+            <div class="s-sub">Подмена Java Build в Play Store (vending)</div>
+          </div>
+          <span class="coui-switch"><input id="chkSpoofVendingBuild" type="checkbox" /><span class="coui-switch-track"></span></span>
+        </label>
+        <div class="row-divider"></div>
+        <label class="setting-row toggle-row">
+          <div>
+            <div class="s-title">spoofProvider</div>
+            <div class="s-sub">Java KeyStore hook (ВЫКЛ для STRONG)</div>
+          </div>
+          <span class="coui-switch"><input id="chkSpoofProvider" type="checkbox" /><span class="coui-switch-track"></span></span>
+        </label>
+        <div class="row-divider"></div>
+        <label class="setting-row toggle-row">
+          <div>
+            <div class="s-title">spoofSignature</div>
+            <div class="s-sub">Спуф подписи ROM (ВЫКЛ для STRONG)</div>
+          </div>
+          <span class="coui-switch"><input id="chkSpoofSig" type="checkbox" /><span class="coui-switch-track"></span></span>
+        </label>
+        <div class="row-divider"></div>
+        <label class="setting-row toggle-row">
+          <div>
+            <div class="s-title">spoofVendingSdk</div>
+            <div class="s-sub">Понижение SDK_INT в Play Store до 32</div>
+          </div>
+          <span class="coui-switch"><input id="chkSpoofVendingSdk" type="checkbox" /><span class="coui-switch-track"></span></span>
+        </label>
+        <div class="row-divider"></div>
+        <label class="setting-row toggle-row">
+          <div>
+            <div class="s-title">Script-only режим</div>
+            <div class="s-sub">Отключить Zygisk-инжект, оставить только бут-пропы</div>
+          </div>
+          <span class="coui-switch"><input id="chkScriptOnly" type="checkbox" /><span class="coui-switch-track"></span></span>
+        </label>
+        <div class="row-divider"></div>
+        <label class="setting-row toggle-row">
+          <div>
+            <div class="s-title">Debug logcat (RK-PIF)</div>
+            <div class="s-sub">Подробная отладка инжектора в logcat</div>
+          </div>
+          <span class="coui-switch"><input id="chkPifDebug" type="checkbox" /><span class="coui-switch-track"></span></span>
+        </label>
+      </section>
+
+      <details class="card fold-card">
+        <summary class="fold-summary">Ручной редактор pif.prop</summary>
+        <div class="form-grid">
+          <label class="field">
+            <span class="label">FINGERPRINT</span>
+            <input id="inpFp" class="ctrl input-full" type="text" autocomplete="off" spellcheck="false" />
+          </label>
+          <div class="stat-grid">
+            <label class="field">
+              <span class="label">MANUFACTURER</span>
+              <input id="inpMfr" class="ctrl input-full" type="text" autocomplete="off" />
+            </label>
+            <label class="field">
+              <span class="label">MODEL</span>
+              <input id="inpModel" class="ctrl input-full" type="text" autocomplete="off" />
+            </label>
+          </div>
+          <div class="stat-grid">
+            <label class="field">
+              <span class="label">SECURITY_PATCH</span>
+              <input id="inpPatch" class="ctrl input-full" type="text" placeholder="YYYY-MM-DD" autocomplete="off" />
+            </label>
+            <label class="field">
+              <span class="label">INITIAL_SDK</span>
+              <input id="inpSdk" class="ctrl input-full" type="text" inputmode="numeric" autocomplete="off" />
+            </label>
+          </div>
+          <button id="btnSavePif" class="btn btn-primary" type="button">Сохранить и перезапустить GMS</button>
+        </div>
+      </details>
+    </section>
+
+    <section id="panelSystem" class="tab-panel hidden" role="tabpanel" aria-labelledby="tabBtnSystem" data-title="Система" hidden>
+      <div class="section-head">
+        <span class="section-label">Диагностика стека</span>
+        <span id="daemonPill" class="pill pill-subtle">Daemon: —</span>
+      </div>
+      <section class="card" aria-label="Runtime Diagnostics">
+        <div class="stat-grid">
+          <div class="stat">
+            <span class="label">Daemon RAM</span>
+            <strong id="valRss">—</strong>
+          </div>
+          <div class="stat">
+            <span class="label">ROM Patch</span>
+            <strong id="valSysPatch">—</strong>
+          </div>
+          <div class="stat">
+            <span class="label">TEESim OS</span>
+            <strong id="valTeesimOs">—</strong>
+          </div>
+          <div class="stat">
+            <span class="label">PIF Targets</span>
+            <strong id="valPifTargets">—</strong>
+          </div>
+        </div>
+      </section>
+
+      <div class="section-label">Параметры движка</div>
+      <section class="card list-card" aria-label="Engine Settings">
+        <div class="setting-row">
+          <div>
+            <div class="s-title">Интервал демона</div>
+            <div class="s-sub">Автопроверка в фоне (rkcore)</div>
+          </div>
+          <select id="selInterval" class="ctrl">
+            <option value="21600">6 ч</option>
+            <option value="43200">12 ч</option>
+            <option value="86400">24 ч</option>
+            <option value="172800">48 ч</option>
+          </select>
+        </div>
+        <div class="row-divider"></div>
+        <div class="setting-row">
+          <div>
+            <div class="s-title">Порог упреждения (TTL)</div>
+            <div class="s-sub">Менять keybox заранее</div>
+          </div>
+          <select id="selMinTtl" class="ctrl">
+            <option value="12">12 ч</option>
+            <option value="24">24 ч</option>
+            <option value="36">36 ч</option>
+            <option value="72">72 ч</option>
+          </select>
+        </div>
+        <div class="row-divider"></div>
+        <div class="setting-row">
+          <div>
+            <div class="s-title">Автообновление Canary</div>
+            <div class="s-sub">Обновлять PIF в фоне</div>
+          </div>
+          <select id="selPifDays" class="ctrl">
+            <option value="0">Вручную</option>
+            <option value="7">7 дн</option>
+            <option value="14">14 дн</option>
+            <option value="30">30 дн</option>
+          </select>
+        </div>
+        <div class="row-divider"></div>
+        <div class="setting-row">
+          <div>
+            <div class="s-title">Профиль TEESimulator</div>
+            <div class="s-sub">Куда писать keybox и patchLevel</div>
+          </div>
+          <select id="selProfile" class="ctrl">
+            <option value="*">Все (*)</option>
+          </select>
+        </div>
+        <div class="row-divider"></div>
+        <label class="setting-row toggle-row">
+          <div>
+            <div class="s-title">Только Google Hardware (Strong)</div>
+            <div class="s-sub">Никогда не ставить AOSP / софтовые ключи</div>
+          </div>
+          <span class="coui-switch"><input id="chkStrong" type="checkbox" /><span class="coui-switch-track"></span></span>
+        </label>
+        <div class="row-divider"></div>
+        <label class="setting-row toggle-row">
+          <div>
+            <div class="s-title">Синхронизация TrickyStore OSS</div>
+            <div class="s-sub">Дублировать в /data/adb/tricky_store/keybox.xml</div>
+          </div>
+          <span class="coui-switch"><input id="chkTricky" type="checkbox" /><span class="coui-switch-track"></span></span>
+        </label>
+        <div class="row-divider"></div>
+        <label class="setting-row toggle-row">
+          <div>
+            <div class="s-title">Чистить мёртвые ключи keystore2</div>
+            <div class="s-sub">POST /keys/db/delete после ротации</div>
+          </div>
+          <span class="coui-switch"><input id="chkPurge" type="checkbox" /><span class="coui-switch-track"></span></span>
+        </label>
+        <div class="row-divider"></div>
+        <label class="setting-row toggle-row">
+          <div>
+            <div class="s-title">Авто-синк патча PIF ↔ TEESim</div>
+            <div class="s-sub">Выравнивать patchLevel после обновления PIF</div>
+          </div>
+          <span class="coui-switch"><input id="chkPifAutoSync" type="checkbox" /><span class="coui-switch-track"></span></span>
+        </label>
+      </section>
+
+      <details class="card fold-card" id="foldTargets">
+        <summary class="fold-summary">TrickyStore target.txt &amp; источники</summary>
+        <div class="form-grid">
+          <div class="actions">
+            <button id="btnSyncTargets" class="btn btn-primary" type="button">Синк GMS/GSF/Vending</button>
+            <button id="btnResetHealth" class="btn btn-secondary" type="button">Сброс Circuit-Breaker</button>
+          </div>
+          <div class="fp-box">
+            <input id="inpTargetPkg" class="ctrl input-full" type="text" placeholder="com.example.bank (или с ! / ?)" autocomplete="off" spellcheck="false" />
+            <button id="btnAddTarget" class="btn btn-chip" type="button">Добавить</button>
+          </div>
+          <div id="targetList" class="cand-list">
+            <p class="empty">Загрузка target.txt…</p>
+          </div>
+        </div>
+      </details>
+
+      <div class="section-head">
+        <span class="section-label">Журнал rk.log</span>
+        <div class="log-ctrls">
+          <select id="selLogFilter" class="ctrl ctrl-sm" aria-label="Фильтр журнала">
+            <option value="all">Все</option>
+            <option value="keybox">Keybox</option>
+            <option value="pif">PIF</option>
+          </select>
+          <button id="btnLogs" class="btn btn-chip" type="button">Обновить</button>
+          <button id="btnClearLogs" class="btn btn-chip" type="button">Очистить</button>
+        </div>
+      </div>
+      <section class="card" aria-label="Logs">
+        <pre id="logBox" class="log-box">Загрузка...</pre>
+      </section>
+    </section>
+  </main>
+
+  <nav id="bottom-nav" class="bottom-nav" role="tablist" aria-label="Навигация">
+    <button id="tabBtnKeybox" class="nav-item active" type="button" role="tab" aria-selected="true" aria-controls="panelKeybox" data-tab="keybox">
+      <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path class="ic-stroke" d="M12 3l7 3v5.5c0 4.6-2.9 8.2-7 9.5-4.1-1.3-7-4.9-7-9.5V6l7-3z" />
+        <path class="ic-stroke" d="M9.5 12.2l1.8 1.8 3.6-3.8" />
+      </svg>
+      <span class="nav-label">Keybox</span>
+    </button>
+    <button id="tabBtnPif" class="nav-item" type="button" role="tab" aria-selected="false" aria-controls="panelPif" data-tab="pif">
+      <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path class="ic-stroke" d="M7.5 11a4.5 4.5 0 0 1 9 0v2.5c0 2.2-.8 4.2-2.2 5.5" />
+        <path class="ic-stroke" d="M10.5 11.2a1.5 1.5 0 0 1 3 0v2.8c0 2-.9 3.6-2.5 4.7" />
+        <path class="ic-stroke" d="M5 10.5A7 7 0 0 1 19 10.5v2" />
+        <path class="ic-stroke" d="M7.5 14.5c0 1.4-.4 2.7-1.2 3.7" />
+      </svg>
+      <span class="nav-label">PIF</span>
+    </button>
+    <button id="tabBtnSystem" class="nav-item" type="button" role="tab" aria-selected="false" aria-controls="panelSystem" data-tab="system">
+      <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path class="ic-fill" fill-rule="evenodd" d="M10.8 2h2.4q.8 0 1 .8l.45 1.6 2.6 1.5 1.75-.4q.72-.16 1.12.51l1.2 2.09q.4.7-.12 1.27L20 10.7v2.6l1.2 1.33q.52.57.12 1.27l-1.2 2.09q-.4.67-1.12.51l-1.75-.4-2.6 1.5-.45 1.6q-.2.8-1 .8h-2.4q-.8 0-1-.8l-.45-1.6-2.6-1.5-1.75.4q-.72.16-1.12-.51l-1.2-2.09q-.4-.7.12-1.27L4 13.3v-2.6L2.8 9.37q-.52-.57-.12-1.27l1.2-2.09Q4.28 5.34 5 5.5l1.75.4 2.6-1.5.45-1.6q.2-.8 1-.8ZM12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 1 0 0-7Z" />
+      </svg>
+      <span class="nav-label">Система</span>
+    </button>
+  </nav>
+
+  <script src="coui.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
